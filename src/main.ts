@@ -79,6 +79,17 @@ function parseCommandLineArgs(): ReturnType<typeof yargs.parseSync> {
       description: 'Path to store media files from WhatsApp messages',
       type: 'string',
     })
+    .option('web-version', {
+      description:
+        'Pin a specific WhatsApp Web bundle version (e.g. 2.3000.1017054665). When set, prevents silently falling back to the latest bundle from web.whatsapp.com, which can break when WhatsApp ships a version ahead of what whatsapp-web.js supports.',
+      type: 'string',
+    })
+    .option('web-version-strict', {
+      description:
+        'When true and --web-version is set, fail to start if the pinned version is not available in the local cache instead of silently falling back to latest.',
+      type: 'boolean',
+      default: false,
+    })
     .option('log-level', {
       alias: 'l',
       description: 'Log level: error, warn, info, http, debug',
@@ -109,6 +120,8 @@ function createConfigurations(argv: ReturnType<typeof parseCommandLineArgs>): {
     authStrategy: argv['auth-strategy'] as 'local' | 'none',
     dockerContainer: isDockerContainer,
     mediaStoragePath: argv['media-storage-path'] as string | undefined,
+    webVersion: argv['web-version'] as string | undefined,
+    webVersionStrict: argv['web-version-strict'] as boolean | undefined,
   };
 
   const mcpConfig: McpConfig = {

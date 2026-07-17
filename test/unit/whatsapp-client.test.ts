@@ -110,4 +110,35 @@ describe('WhatsApp Client', () => {
       expect.any(Function),
     );
   });
+  it('should pass webVersion and non-strict cache to Client when webVersion is configured', () => {
+    const config: WhatsAppConfig = {
+      authStrategy: 'local',
+      webVersion: '2.3000.1017054665',
+    };
+    createWhatsAppClient(config);
+
+    const options = (Client as unknown as jest.Mock).mock.calls.at(-1)![0] as Record<string, unknown>;
+    expect(options.webVersion).toBe('2.3000.1017054665');
+    expect(options.webVersionCache).toEqual({ type: 'local', strict: false });
+  });
+
+  it('should pass strict cache when webVersionStrict is true', () => {
+    const config: WhatsAppConfig = {
+      authStrategy: 'local',
+      webVersion: '2.3000.1017054665',
+      webVersionStrict: true,
+    };
+    createWhatsAppClient(config);
+
+    const options = (Client as unknown as jest.Mock).mock.calls.at(-1)![0] as Record<string, unknown>;
+    expect(options.webVersionCache).toEqual({ type: 'local', strict: true });
+  });
+
+  it('should not set webVersion/webVersionCache when no webVersion is configured', () => {
+    createWhatsAppClient({ authStrategy: 'local' });
+
+    const options = (Client as unknown as jest.Mock).mock.calls.at(-1)![0] as Record<string, unknown>;
+    expect(options.webVersion).toBeUndefined();
+    expect(options.webVersionCache).toBeUndefined();
+  });
 });
