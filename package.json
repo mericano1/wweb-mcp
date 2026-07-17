@@ -30,7 +30,7 @@
     "express": "^5.0.1",
     "mime-types": "^2.1.35",
     "qrcode-terminal": "^0.12.0",
-    "whatsapp-web.js": "^1.26.0",
+    "whatsapp-web.js": "github:mericano1/whatsapp-web.js#24efb0affba6f74d173090adb654af5cd789d790",
     "winston": "^3.17.0",
     "yargs": "^17.7.2"
   },
