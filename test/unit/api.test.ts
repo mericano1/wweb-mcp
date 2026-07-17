@@ -6,6 +6,11 @@ import { WhatsAppService } from '../../src/whatsapp-service';
 
 // Mock dependencies
 jest.mock('../../src/whatsapp-service');
+jest.mock('../../src/logger', () => ({
+  __esModule: true,
+  default: { error: jest.fn(), warn: jest.fn(), info: jest.fn(), debug: jest.fn(), http: jest.fn() },
+}));
+import logger from '../../src/logger';
 
 describe('API Router', () => {
   let app: express.Application;
@@ -613,6 +618,35 @@ describe('API Router', () => {
       expect(response.status).toBe(503);
       expect(response.body).toHaveProperty('error');
       expect(response.body.error).toContain('not ready');
+    });
+  });
+  describe('error logging on 500 responses', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
+
+    it('GET /api/chats logs the error before returning 500', async () => {
+      mockWhatsAppService.getChats.mockRejectedValue(new Error('boom-chats'));
+
+      const response = await request(app).get('/api/chats');
+
+      expect(response.status).toBe(500);
+      expect(logger.error).toHaveBeenCalledWith(
+        'Failed to fetch chats:',
+        expect.objectContaining({ message: 'boom-chats' }),
+      );
+    });
+
+    it('GET /api/messages/:number logs the error before returning 500', async () => {
+      mockWhatsAppService.getMessages.mockRejectedValue(new Error('boom-messages'));
+
+      const response = await request(app).get('/api/messages/1234567890');
+
+      expect(response.status).toBe(500);
+      expect(logger.error).toHaveBeenCalledWith(
+        'Failed to fetch messages:',
+        expect.objectContaining({ message: 'boom-messages' }),
+      );
     });
   });
 });

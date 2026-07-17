@@ -117,6 +117,7 @@ export function routerFactory(client: Client): Router {
       const chats = await whatsappService.getChats();
       res.json(chats);
     } catch (error) {
+      logger.error('Failed to fetch chats:', error instanceof Error ? error : String(error));
       if (error instanceof Error && error.message.includes('not ready')) {
         res.status(503).json({ error: error.message });
       } else {
@@ -161,6 +162,7 @@ export function routerFactory(client: Client): Router {
       const messages = await whatsappService.getMessages(number, limit);
       res.json(messages);
     } catch (error) {
+      logger.error('Failed to fetch messages:', error instanceof Error ? error : String(error));
       if (error instanceof Error) {
         if (error.message.includes('not ready')) {
           res.status(503).json({ error: error.message });

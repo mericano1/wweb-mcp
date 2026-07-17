@@ -11,6 +11,14 @@ export interface WhatsAppConfig {
   authStrategy?: 'local' | 'none';
   dockerContainer?: boolean;
   mediaStoragePath?: string;
+  // Pin a specific WhatsApp Web bundle version. When unset, whatsapp-web.js
+  // fetches the latest bundle from web.whatsapp.com, which can break when
+  // WhatsApp ships a version ahead of what the library supports.
+  webVersion?: string;
+  // When true (and webVersion is set), fail loudly if the pinned version is
+  // not available in the local cache instead of silently falling back to
+  // latest. Defaults to false to preserve current behavior.
+  webVersionStrict?: boolean;
 }
 
 interface WebhookConfig {
@@ -70,11 +78,24 @@ export function createWhatsAppClient(config: WhatsAppConfig = {}): Client {
 
   const puppeteer = config.dockerContainer ? docker_args : npx_args;
 
-  const client = new Client({
+  const clientOptions: ConstructorParameters<typeof Client>[0] = {
     puppeteer,
     authStrategy,
     restartOnAuthFail: true,
-  });
+  };
+
+  // Pin a specific WhatsApp Web bundle version when requested. Without this,
+  // whatsapp-web.js silently fetches the latest bundle from web.whatsapp.com,
+  // which can ship breaking changes ahead of what the library supports.
+  if (config.webVersion) {
+    clientOptions.webVersion = config.webVersion;
+    clientOptions.webVersionCache = {
+      type: 'local',
+      strict: config.webVersionStrict ?? false,
+    };
+  }
+
+  const client = new Client(clientOptions);
 
   // Generate QR code when needed
   client.on('qr', (qr: string) => {
