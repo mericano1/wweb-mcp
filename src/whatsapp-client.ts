@@ -81,7 +81,6 @@ export function createWhatsAppClient(config: WhatsAppConfig = {}): Client {
   const clientOptions: ConstructorParameters<typeof Client>[0] = {
     puppeteer,
     authStrategy,
-    restartOnAuthFail: true,
   };
 
   // Pin a specific WhatsApp Web bundle version when requested. Without this,
